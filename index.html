@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ครูสายเฟี้ยว – คลัง Prompt นวัตกรรม คศ.3</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;900&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e51b1b;
+    --red-dark: #b50f0f;
+    --yellow: #ffd600;
+    --yellow-light: #fff176;
+    --blue: #1565c0;
+    --blue-dark: #0d47a1;
+    --blue-light: #42a5f5;
+    --white: #ffffff;
+    --bg: #0a0a1a;
+    --card-bg: #111128;
+    --card-border: rgba(255,214,0,0.15);
+    --text: #f0f0f0;
+    --text-muted: #9090aa;
+    --radius: 16px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BG MESH ─── */
+  body::before {
+    content:'';
+    position:fixed; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(229,27,27,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(21,101,192,0.22) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 60% 10%, rgba(255,214,0,0.10) 0%, transparent 60%);
+    pointer-events:none;
+  }
+
+  /* ═══════════════════════════════
+     PASSWORD SCREEN
+  ═══════════════════════════════ */
+  #lock-screen {
+    position:fixed; inset:0; z-index:1000;
+    display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(135deg, #0a0a1a 0%, #0d1b3e 50%, #1a0505 100%);
+    flex-direction:column;
+    gap:0;
+  }
+  #lock-screen.hidden { display:none; }
+
+  .lock-glow {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 50%, rgba(229,27,27,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(21,101,192,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 80% 20%, rgba(255,214,0,0.08) 0%, transparent 50%);
+    pointer-events:none;
+  }
+
+  .lock-box {
+    position:relative; z-index:1;
+    background: rgba(17,17,40,0.85);
+    border: 1.5px solid rgba(255,214,0,0.25);
+    border-radius: 24px;
+    padding: 48px 44px 44px;
+    max-width: 420px; width: 90%;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 80px rgba(229,27,27,0.15), 0 0 40px rgba(21,101,192,0.1);
+    text-align:center;
+  }
+
+  .lock-logo {
+    font-family:'Kanit',sans-serif;
+    font-weight:900;
+    font-size:2rem;
+    line-height:1.1;
+    margin-bottom:6px;
+  }
+  .lock-logo span.r { color:var(--red); }
+  .lock-logo span.y { color:var(--yellow); }
+  .lock-logo span.b { color:var(--blue-light); }
+
+  .lock-sub {
+    font-family:'Sarabun',sans-serif;
+    color:var(--text-muted);
+    font-size:0.88rem;
+    margin-bottom:32px;
+    letter-spacing:0.03em;
+  }
+
+  .lock-icon {
+    font-size:3rem;
+    margin-bottom:20px;
+    display:block;
+    filter: drop-shadow(0 0 12px rgba(255,214,0,0.4));
+  }
+
+  .lock-label {
+    font-family:'Kanit',sans-serif;
+    font-size:0.85rem;
+    color:var(--yellow);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin-bottom:10px;
+    text-align:left;
+  }
+
+  .lock-input-wrap { position:relative; margin-bottom:16px; }
+  .lock-input {
+    width:100%;
+    padding: 14px 48px 14px 18px;
+    font-family:'Kanit',sans-serif;
+    font-size:1.1rem;
+    letter-spacing:0.15em;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid rgba(255,214,0,0.3);
+    border-radius: 12px;
+    color: var(--yellow);
+    outline:none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .lock-input:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 0 20px rgba(255,214,0,0.2);
+  }
+  .toggle-pass {
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    background:none; border:none; cursor:pointer;
+    color:var(--text-muted); font-size:1.1rem;
+    transition:color 0.2s;
+  }
+  .toggle-pass:hover { color:var(--yellow); }
+
+  .lock-btn {
+    width:100%;
+    padding:14px;
+    font-family:'Kanit',sans-serif;
+    font-size:1.1rem;
+    font-weight:700;
+    background: linear-gradient(135deg, var(--red) 0%, #c0392b 100%);
+    border:none; border-radius:12px;
+    color:#fff; cursor:pointer;
+    letter-spacing:0.05em;
+    transition: transform 0.15s, box-shadow 0.3s;
+    box-shadow: 0 4px 24px rgba(229,27,27,0.35);
+  }
+  .lock-btn:hover {
+    transform:translateY(-2px);
+    box-shadow: 0 8px 32px rgba(229,27,27,0.5);
+  }
+  .lock-btn:active { transform:translateY(0); }
+
+  .lock-error {
+    margin-top:12px;
+    color:#ff6b6b;
+    font-size:0.88rem;
+    font-family:'Kanit',sans-serif;
+    min-height:20px;
+    opacity:0;
+    transition:opacity 0.3s;
+  }
+  .lock-error.show { opacity:1; }
+
+  .lock-footer {
+    margin-top:24px;
+    font-size:0.78rem;
+    color:rgba(144,144,170,0.5);
+    font-family:'Kanit',sans-serif;
+  }
+
+  /* ═══════════════════════════════
+     MAIN APP
+  ═══════════════════════════════ */
+  #app { display:none; position:relative; z-index:1; }
+  #app.visible { display:block; }
+
+  /* ─── HEADER ─── */
+  header {
+    position:sticky; top:0; z-index:100;
+    background: rgba(10,10,26,0.92);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(255,214,0,0.12);
+    padding:0 24px;
+  }
+  .header-inner {
+    max-width:1200px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px; gap:16px;
+  }
+  .brand {
+    font-family:'Kanit',sans-serif;
+    font-weight:900;
+    font-size:1.25rem;
+    line-height:1;
+    white-space:nowrap;
+  }
+  .brand .r{color:var(--red);}
+  .brand .y{color:var(--yellow);}
+  .brand .b{color:var(--blue-light);}
+
+  .header-title {
+    font-family:'Kanit',sans-serif;
+    font-size:0.78rem;
+    color:var(--text-muted);
+    letter-spacing:0.05em;
+    text-align:center;
+    flex:1;
+  }
+
+  .search-wrap {
+    position:relative;
+    flex:1; max-width:280px;
+  }
+  .search-input {
+    width:100%;
+    padding: 9px 38px 9px 14px;
+    font-family:'Sarabun',sans-serif;
+    font-size:0.88rem;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,214,0,0.2);
+    border-radius:10px;
+    color:var(--text);
+    outline:none;
+    transition:border-color 0.3s;
+  }
+  .search-input:focus { border-color:rgba(255,214,0,0.5); }
+  .search-input::placeholder { color:var(--text-muted); }
+  .search-icon {
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    color:var(--text-muted); pointer-events:none; font-size:0.9rem;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding:56px 24px 40px;
+    max-width:1200px; margin:0 auto;
+    text-align:center;
+  }
+  .hero-badge {
+    display:inline-block;
+    background: linear-gradient(135deg, rgba(229,27,27,0.2), rgba(255,214,0,0.2));
+    border:1px solid rgba(255,214,0,0.3);
+    border-radius:999px;
+    padding:6px 18px;
+    font-family:'Kanit',sans-serif;
+    font-size:0.8rem;
+    color:var(--yellow);
+    letter-spacing:0.08em;
+    margin-bottom:20px;
+  }
+  .hero h1 {
+    font-family:'Kanit',sans-serif;
+    font-weight:900;
+    font-size:clamp(2rem, 5vw, 3.2rem);
+    line-height:1.1;
+    margin-bottom:14px;
+  }
+  .hero h1 .accent-r { color:var(--red); }
+  .hero h1 .accent-y { color:var(--yellow); }
+  .hero h1 .accent-b { color:var(--blue-light); }
+  .hero-sub {
+    font-size:1rem;
+    color:var(--text-muted);
+    max-width:560px; margin:0 auto 32px;
+    line-height:1.7;
+  }
+
+  .stats-row {
+    display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+    margin-bottom:40px;
+  }
+  .stat-pill {
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:999px;
+    padding:8px 20px;
+    font-family:'Kanit',sans-serif;
+    font-size:0.85rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  .stat-pill .num { font-weight:700; }
+  .stat-pill .num.r{color:var(--red);}
+  .stat-pill .num.y{color:var(--yellow);}
+  .stat-pill .num.b{color:var(--blue-light);}
+
+  /* ─── FILTER TABS ─── */
+  .filter-section {
+    max-width:1200px; margin:0 auto;
+    padding:0 24px 32px;
+  }
+  .filter-label {
+    font-family:'Kanit',sans-serif;
+    font-size:0.78rem;
+    color:var(--text-muted);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin-bottom:12px;
+  }
+  .tabs {
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .tab {
+    padding:8px 18px;
+    font-family:'Kanit',sans-serif;
+    font-size:0.85rem;
+    font-weight:600;
+    border-radius:999px;
+    border:1.5px solid transparent;
+    cursor:pointer;
+    transition:all 0.2s;
+    background:rgba(255,255,255,0.04);
+    border-color:rgba(255,255,255,0.08);
+    color:var(--text-muted);
+  }
+  .tab:hover { color:var(--text); border-color:rgba(255,255,255,0.2); }
+  .tab.active {
+    background: linear-gradient(135deg, var(--red), #c0392b);
+    border-color:transparent;
+    color:#fff;
+    box-shadow:0 4px 16px rgba(229,27,27,0.35);
+  }
+  .tab[data-ch="2"].active { background:linear-gradient(135deg,#7b1fa2,#4a148c); box-shadow:0 4px 16px rgba(123,31,162,0.4); }
+  .tab[data-ch="3"].active { background:linear-gradient(135deg,#00897b,#004d40); box-shadow:0 4px 16px rgba(0,137,123,0.4); }
+  .tab[data-ch="4"].active { background:linear-gradient(135deg,#e65100,#bf360c); box-shadow:0 4px 16px rgba(230,81,0,0.4); }
+  .tab[data-ch="5"].active { background:linear-gradient(135deg,#1565c0,#0d47a1); box-shadow:0 4px 16px rgba(21,101,192,0.4); }
+  .tab[data-ch="6"].active { background:linear-gradient(135deg,#ad1457,#880e4f); box-shadow:0 4px 16px rgba(173,20,87,0.4); }
+
+  /* ─── GRID ─── */
+  .grid {
+    max-width:1200px; margin:0 auto;
+    padding:0 24px 60px;
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap:20px;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background:var(--card-bg);
+    border:1.5px solid var(--card-border);
+    border-radius:var(--radius);
+    overflow:hidden;
+    transition:transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    cursor:default;
+    display:flex; flex-direction:column;
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .card:hover {
+    transform:translateY(-4px);
+    box-shadow:0 16px 48px rgba(0,0,0,0.5);
+    border-color:rgba(255,214,0,0.3);
+  }
+
+  .card-header {
+    padding:20px 20px 0;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+  }
+  .card-chapter {
+    font-family:'Kanit',sans-serif;
+    font-size:0.72rem;
+    font-weight:700;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:4px 12px;
+    border-radius:999px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .ch1 { background:rgba(229,27,27,0.18); color:#ff6b6b; border:1px solid rgba(229,27,27,0.3); }
+  .ch2 { background:rgba(123,31,162,0.18); color:#ce93d8; border:1px solid rgba(123,31,162,0.3); }
+  .ch3 { background:rgba(0,137,123,0.18); color:#80cbc4; border:1px solid rgba(0,137,123,0.3); }
+  .ch4 { background:rgba(230,81,0,0.18); color:#ffab91; border:1px solid rgba(230,81,0,0.3); }
+  .ch5 { background:rgba(21,101,192,0.18); color:#90caf9; border:1px solid rgba(21,101,192,0.3); }
+  .ch6 { background:rgba(173,20,87,0.18); color:#f48fb1; border:1px solid rgba(173,20,87,0.3); }
+
+  .card-num {
+    font-family:'Kanit',sans-serif;
+    font-size:0.75rem;
+    color:rgba(255,255,255,0.2);
+    font-weight:600;
+    flex-shrink:0;
+    padding-top:4px;
+  }
+
+  .card-body { padding:16px 20px; flex:1; }
+  .card-title {
+    font-family:'Kanit',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    line-height:1.35;
+    margin-bottom:10px;
+    color:var(--text);
+  }
+  .card-desc {
+    font-size:0.83rem;
+    color:var(--text-muted);
+    line-height:1.65;
+    margin-bottom:14px;
+  }
+
+  /* ─── PROMPT BOX ─── */
+  .prompt-box {
+    background:rgba(0,0,0,0.35);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .prompt-topbar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:8px 12px;
+    background:rgba(255,255,255,0.03);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .prompt-lang {
+    font-family:'Kanit',sans-serif;
+    font-size:0.72rem;
+    color:rgba(255,255,255,0.25);
+    letter-spacing:0.05em;
+  }
+  .copy-btn {
+    display:flex; align-items:center; gap:6px;
+    padding:4px 12px;
+    font-family:'Kanit',sans-serif;
+    font-size:0.75rem;
+    font-weight:600;
+    background:rgba(255,214,0,0.12);
+    border:1px solid rgba(255,214,0,0.25);
+    border-radius:6px;
+    color:var(--yellow);
+    cursor:pointer;
+    transition:all 0.2s;
+    letter-spacing:0.03em;
+  }
+  .copy-btn:hover {
+    background:rgba(255,214,0,0.22);
+    border-color:rgba(255,214,0,0.5);
+  }
+  .copy-btn.copied {
+    background:rgba(76,175,80,0.2);
+    border-color:rgba(76,175,80,0.4);
+    color:#81c784;
+  }
+  .prompt-text {
+    padding:14px;
+    font-family:'Sarabun',sans-serif;
+    font-size:0.82rem;
+    line-height:1.7;
+    color:rgba(240,240,255,0.82);
+    white-space:pre-wrap;
+    word-break:break-word;
+    max-height:220px;
+    overflow-y:auto;
+  }
+  .prompt-text::-webkit-scrollbar { width:4px; }
+  .prompt-text::-webkit-scrollbar-track { background:transparent; }
+  .prompt-text::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:999px; }
+
+  /* Highlight variables */
+  .prompt-text .var {
+    color:var(--yellow);
+    background:rgba(255,214,0,0.1);
+    border-radius:4px;
+    padding:0 3px;
+    font-weight:600;
+  }
+
+  /* ─── CARD FOOTER ─── */
+  .card-footer {
+    padding:12px 20px;
+    border-top:1px solid rgba(255,255,255,0.04);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-tool {
+    font-family:'Kanit',sans-serif;
+    font-size:0.75rem;
+    color:var(--text-muted);
+    display:flex; align-items:center; gap:6px;
+  }
+  .card-tool::before {
+    content:'🛠';
+    font-size:0.7rem;
+  }
+
+  .expand-btn {
+    font-family:'Kanit',sans-serif;
+    font-size:0.75rem;
+    color:var(--blue-light);
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:0;
+    transition:color 0.2s;
+  }
+  .expand-btn:hover { color:var(--yellow); }
+
+  /* ─── EMPTY STATE ─── */
+  .empty {
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-muted);
+    font-family:'Kanit',sans-serif;
+    font-size:1.1rem;
+  }
+  .empty-icon { font-size:3rem; margin-bottom:16px; display:block; }
+
+  /* ─── SECTION DIVIDER ─── */
+  .chapter-divider {
+    grid-column:1/-1;
+    display:flex; align-items:center; gap:16px;
+    padding:8px 0 4px;
+  }
+  .chapter-divider-line { flex:1; height:1px; background:rgba(255,255,255,0.06); }
+  .chapter-divider-label {
+    font-family:'Kanit',sans-serif;
+    font-size:0.78rem;
+    font-weight:700;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    white-space:nowrap;
+  }
+
+  /* ─── SCROLL TO TOP ─── */
+  .scroll-top {
+    position:fixed; bottom:28px; right:24px; z-index:50;
+    width:44px; height:44px;
+    background:linear-gradient(135deg, var(--red), #c0392b);
+    border:none; border-radius:999px;
+    color:#fff; cursor:pointer;
+    font-size:1.1rem;
+    box-shadow:0 4px 20px rgba(229,27,27,0.4);
+    transition:all 0.25s;
+    opacity:0; pointer-events:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .scroll-top.show { opacity:1; pointer-events:all; }
+  .scroll-top:hover { transform:translateY(-3px); box-shadow:0 8px 28px rgba(229,27,27,0.55); }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:640px){
+    .grid { grid-template-columns:1fr; }
+    .hero h1 { font-size:1.8rem; }
+    .header-title { display:none; }
+    .search-wrap { max-width:180px; }
+  }
+
+  /* ─── SHIMMER ANIMATION ─── */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOCK SCREEN ══════════════ -->
+<div id="lock-screen">
+  <div class="lock-glow"></div>
+  <div class="lock-box">
+    <span class="lock-icon">🔐</span>
+    <div class="lock-logo">
+      <span class="r">ครู</span><span class="y">สาย</span><span class="b">เฟี้ยว</span>
+    </div>
+    <div class="lock-sub">คลัง Prompt นวัตกรรม คศ.3 &nbsp;·&nbsp; เล่ม 2</div>
+    <div class="lock-label">รหัสผ่าน</div>
+    <div class="lock-input-wrap">
+      <input type="password" id="pw-input" class="lock-input" placeholder="กรอกรหัสผ่าน..." autocomplete="off" />
+      <button class="toggle-pass" onclick="togglePw()" id="toggle-btn">👁</button>
+    </div>
+    <button class="lock-btn" onclick="checkPw()">🚀 เข้าสู่คลัง Prompt</button>
+    <div class="lock-error" id="lock-error">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่ค่ะ</div>
+    <div class="lock-footer">สงวนลิขสิทธิ์ © ครูสายเฟี้ยว 2026</div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="app">
+
+  <header>
+    <div class="header-inner">
+      <div class="brand"><span class="r">ครู</span><span class="y">สาย</span><span class="b">เฟี้ยว</span></div>
+      <div class="header-title">คลัง Prompt นวัตกรรม คศ.3</div>
+      <div class="search-wrap">
+        <input type="text" class="search-input" id="search-input" placeholder="🔍 ค้นหา Prompt..." oninput="filterCards()">
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-badge">✨ อีบุ๊ค เล่ม 2 – Exclusive Prompts</div>
+    <h1>
+      <span class="accent-r">Prompt</span> สำเร็จรูป<br>
+      <span class="accent-y">นวัตกรรม</span> ระดับ <span class="accent-b">คศ.3</span>
+    </h1>
+    <p class="hero-sub">รวม Prompt ทรงพลังจากอีบุ๊ค ครูสายเฟี้ยว เล่ม 2 พร้อมใช้งานกับ ChatGPT / Claude ได้ทันที</p>
+    <div class="stats-row">
+      <div class="stat-pill">📚 <span class="num y">6</span> บท</div>
+      <div class="stat-pill">⚡ <span class="num r">20</span> Prompts</div>
+      <div class="stat-pill">🛠 <span class="num b">10+</span> เครื่องมือ AI</div>
+    </div>
+  </section>
+
+  <section class="filter-section">
+    <div class="filter-label">กรองตามบท</div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-ch="0" onclick="filterByChapter(0,this)">ทั้งหมด</button>
+      <button class="tab" data-ch="1" onclick="filterByChapter(1,this)">บทที่ 1 – AI Ideation</button>
+      <button class="tab" data-ch="2" onclick="filterByChapter(2,this)">บทที่ 2 – AI Avatar</button>
+      <button class="tab" data-ch="3" onclick="filterByChapter(3,this)">บทที่ 3 – Gamification</button>
+      <button class="tab" data-ch="4" onclick="filterByChapter(4,this)">บทที่ 4 – Virtual World</button>
+      <button class="tab" data-ch="5" onclick="filterByChapter(5,this)">บทที่ 5 – AI Tutor</button>
+      <button class="tab" data-ch="6" onclick="filterByChapter(6,this)">บทที่ 6 – Assessment</button>
+    </div>
+  </section>
+
+  <div class="grid" id="card-grid"></div>
+
+</div>
+
+<button class="scroll-top" id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ══════════════ DATA ══════════════
+const prompts = [
+  // ─── บทที่ 1 ───
+  {
+    ch:1, num:'1-1',
+    title:'Prompt สำเร็จรูป: ปั้นนวัตกรรม คศ.3 ฉบับครูสายเฟี้ยว (R-C-T-F-C)',
+    desc:'ใช้เทคนิค Role + Context + Chain of Thought รวมกัน เพื่อสร้างชื่อนวัตกรรมและโมเดลการสอน',
+    tool:'ChatGPT / Claude',
+    text:`คุณคือผู้เชี่ยวชาญด้านนวัตกรรมการศึกษาที่มีประสบการณ์ออกแบบนวัตกรรมสำหรับครูไทยระดับ คศ.3 มากกว่า 10 ปี
+
+บริบทของฉัน:
+- วิชา: [ชื่อวิชา]
+- ระดับชั้น: [ชั้นเรียน]
+- ปัญหาที่พบ: [ระบุปัญหาให้ชัดเจน เช่น "นักเรียน 60% ไม่ผ่านเกณฑ์เรื่องสมการเชิงเส้น เพราะไม่เห็นภาพและขาดแรงจูงใจ"]
+- เครื่องมือที่อยากใช้: [เช่น AI Avatar / Gamification / VR]
+
+ช่วยทำตามขั้นตอนนี้ค่ะ:
+ขั้นที่ 1: วิเคราะห์ว่าปัญหานี้ควรแก้ด้วยแนวทางใด
+ขั้นที่ 2: สร้างโมเดลการสอน 3 ขั้นตอน พร้อมอักษรย่อสวยๆ
+ขั้นที่ 3: เสนอชื่อนวัตกรรม 3 ตัวเลือก ในรูปแบบ "[ชื่อภาษาอังกฤษล้ำๆ]: [คำอธิบายภาษาไทยสั้นๆ]"
+
+เงื่อนไข: ชื่อต้องฟังดูทันสมัย มีความเป็น "ระดับสากล" แต่ยังเชื่อมโยงกับหลักสูตรไทยได้ชัดเจน`
+  },
+  {
+    ch:1, num:'1-2',
+    title:'เทคนิค Role Prompting – ให้ AI รู้ว่าตัวเองเป็นใคร',
+    desc:'กำหนดบทบาทผู้เชี่ยวชาญด้านนวัตกรรม คศ.3 เพื่อให้ AI โฟกัสบริบทการศึกษาไทยโดยเฉพาะ',
+    tool:'ChatGPT / Claude',
+    text:`คุณคือผู้เชี่ยวชาญด้านนวัตกรรมการศึกษาไทยที่เข้าใจเกณฑ์การประเมินวิทยฐานะ คศ.3 เป็นอย่างดี ฉันต้องการให้คุณช่วยออกแบบ...
+
+[ระบุสิ่งที่ต้องการ เช่น ชื่อนวัตกรรม / โมเดลการสอน / แผนการจัดการเรียนรู้]
+
+โดยคำนึงถึง:
+- เกณฑ์ "ริเริ่มและพัฒนา" ของ คศ.3
+- บริบทห้องเรียนไทย ชั้น [ระดับชั้น]
+- วิชา [ชื่อวิชา]`
+  },
+  {
+    ch:1, num:'1-3',
+    title:'เทคนิค Few-Shot Prompting – สอน AI ด้วยตัวอย่าง',
+    desc:'โชว์ตัวอย่างโมเดลให้ AI ดูก่อน แล้วให้สร้างในสไตล์เดียวกัน ผลลัพธ์ตรงใจกว่ามาก',
+    tool:'ChatGPT / Claude',
+    text:`ฉันอยากได้ชื่อโมเดลในสไตล์นี้ค่ะ:
+• ตัวอย่างที่ 1: SPARK Model (S=Survey, P=Practice, A=Analyze, R=Reflect, K=Keep Going) สำหรับสอนวิทยาศาสตร์
+• ตัวอย่างที่ 2: DREAM Model (D=Discover, R=Research, E=Experiment, A=Apply, M=Master) สำหรับสอนคณิต
+
+โปรดสร้างโมเดลแบบเดียวกันนี้ให้ฉัน แต่สำหรับวิชา [ชื่อวิชา] ระดับ [ชั้นเรียน] เน้น [จุดเด่นที่ต้องการ]
+
+รูปแบบที่ต้องการ:
+- ชื่อโมเดล + อักษรย่อแต่ละตัว + ความหมาย
+- ชื่อนวัตกรรมภาษาอังกฤษล้ำๆ + คำอธิบายภาษาไทย`
+  },
+  {
+    ch:1, num:'1-4',
+    title:'เทคนิค Chain of Thought – ให้ AI คิดทีละขั้น',
+    desc:'สำหรับงานซับซ้อนอย่างการออกแบบนวัตกรรมทั้งระบบ ให้ AI ทำงานทีละขั้นอย่างมีเหตุผล',
+    tool:'ChatGPT / Claude',
+    text:`ช่วยออกแบบนวัตกรรม คศ.3 ให้ฉันทีละขั้นนะคะ:
+
+ขั้นที่ 1: วิเคราะห์ปัญหาจากบริบทที่ฉันให้ก่อน
+ขั้นที่ 2: เสนอแนวคิดนวัตกรรมที่เหมาะสม 3 แนว
+ขั้นที่ 3: ออกแบบโมเดลการสอน พร้อมอักษรย่อ
+ขั้นที่ 4: เสนอชื่อนวัตกรรมที่ฟังดูล้ำและสอดคล้องกับเกณฑ์ คศ.3
+
+บริบทของฉัน:
+- วิชา: [ชื่อวิชา]
+- ชั้น: [ระดับชั้น]
+- ปัญหา: [ระบุปัญหา]`
+  },
+
+  // ─── บทที่ 2 ───
+  {
+    ch:2, num:'2-1',
+    title:'Prompt เขียน Script Avatar (Role + Context + Format)',
+    desc:'เขียน Script สำหรับ AI Avatar ที่ฟังธรรมชาติ เหมาะกับระดับชั้น มีจังหวะ PAUSE กระตุ้นความคิด',
+    tool:'ChatGPT / Claude → HeyGen / Vidnoz / CapCut',
+    text:`คุณคือนักเขียน Script สื่อการสอนมืออาชีพ ที่เชี่ยวชาญการเขียนสำหรับ AI Avatar โดยเฉพาะ
+
+บริบท:
+- วิชา: [ชื่อวิชา]
+- หัวข้อที่สอน: [หัวข้อ]
+- กลุ่มผู้เรียน: [ระดับชั้น เช่น ม.2]
+- ความยาววิดีโอ: [เช่น 2 นาที]
+- บุคลิก Avatar ที่ต้องการ: [เช่น สนุก พูดเร็ว / ใจเย็น อธิบายละเอียด]
+
+กรุณาเขียน Script โดยมีเงื่อนไขดังนี้:
+1. แต่ละประโยคยาวไม่เกิน 15 คำ
+2. ใช้ภาษาที่นักเรียน [ระดับชั้น] เข้าใจได้ง่าย
+3. เริ่มต้นด้วยประโยคที่ "ดึงความสนใจ" ทันที ไม่เริ่มว่า "สวัสดีค่ะ"
+4. มีคำถามกระตุ้นให้คิดอย่างน้อย 1 จุด
+5. จบด้วย Call to Action เช่น "ลองทำแบบฝึกหัดข้อถัดไปดูนะ"
+6. ระบุ [PAUSE] ตรงจุดที่ควรหยุดให้นักเรียนคิดด้วย`
+  },
+  {
+    ch:2, num:'2-2',
+    title:'Prompt: Avatar ตัวละครประวัติศาสตร์',
+    desc:'ให้ AI เขียน Script ราวกับว่าบุคคลในประวัติศาสตร์กำลังพูดกับนักเรียนโดยตรง',
+    tool:'ChatGPT / Claude → Vidnoz / D-ID',
+    text:`คุณคือนักเขียน Script ประวัติศาสตร์ไทยสำหรับเด็ก ม.ต้น
+
+ให้เขียน Script ราวกับว่า "[ชื่อบุคคลสำคัญ เช่น สมเด็จพระนเรศวรมหาราช]" กำลังพูดกับนักเรียนโดยตรง เนื้อหาเกี่ยวกับ [หัวข้อ]
+
+เงื่อนไข:
+- ใช้ภาษาทันสมัย เด็กเข้าใจง่าย แต่ยังรู้สึกถึงความ "ยิ่งใหญ่"
+- ความยาวประมาณ 90 วินาที (ประมาณ 200-220 คำ)
+- มีประโยคสั้นและยาวสลับกันเพื่อจังหวะน่าฟัง
+- ใส่ [PAUSE] จุดที่ควรหยุดให้เด็กคิด`
+  },
+  {
+    ch:2, num:'2-3',
+    title:'Prompt: Avatar ครูเจ้าของภาษาอังกฤษ',
+    desc:'Script ภาษาอังกฤษสำหรับ Avatar ครูต่างชาติ เหมาะกับการสอนทักษะภาษา',
+    tool:'ChatGPT / Claude → HeyGen / Synthesia',
+    text:`You are a professional English language teacher script writer for Thai students at Mathayom 4 level.
+
+Write a 90-second script for an AI Avatar playing the role of a friendly [nationality] teacher explaining [topic: e.g., Present Perfect Tense]
+
+Requirements:
+- Use simple vocabulary (CEFR B1 level)
+- Include 1 common mistake Thai students make
+- Add a relatable example from Thai student daily life
+- End with 1 short practice activity the student can do immediately
+- Mark [PAUSE] where the Avatar should wait for student response`
+  },
+  {
+    ch:2, num:'2-4',
+    title:'Prompt: Avatar ผู้ช่วยสรุปบทเรียน "3 ข้อสำคัญ"',
+    desc:'Script สั้นกระชับ ใช้เทคนิค 3 ข้อสำคัญ เพื่อให้นักเรียนจดจำเนื้อหาหลักได้ง่าย',
+    tool:'ChatGPT / Claude → CapCut / Vidnoz',
+    text:`คุณคือผู้ช่วยสอนที่พูดสนุกและกระชับ เชี่ยวชาญการสรุปเนื้อหาให้นักเรียนจำได้ง่ายด้วยเทคนิค "3 ข้อสำคัญ"
+
+สรุปบทเรียนเรื่อง [หัวข้อ] วิชา [วิชา] ระดับ [ชั้นเรียน]
+
+โดยใช้รูปแบบนี้:
+1. เปิดด้วยคำถาม "ถ้าวันนี้คุณจำได้แค่ 3 อย่าง คือ..."
+2. อธิบายแต่ละข้อในประโยคเดียวที่จำง่าย
+3. ใช้การเปรียบเทียบกับสิ่งที่เด็กรู้จักในชีวิตประจำวัน
+4. จบด้วยประโยคกระตุ้น เช่น "ถ้าจำได้ครบ 3 ข้อ แปลว่าพร้อมสอบแล้วค่ะ!"
+
+ความยาวไม่เกิน 60 วินาที (ประมาณ 130-150 คำ)`
+  },
+
+  // ─── บทที่ 3 ───
+  {
+    ch:3, num:'3-1',
+    title:'Prompt สร้างโครงเรื่องเกม RPG สำหรับห้องเรียน',
+    desc:'ออกแบบ Storyline เกมการเรียนรู้แบบ RPG พร้อมระบบภารกิจ 3 ระดับและระบบรางวัล XP/Badge',
+    tool:'ChatGPT / Claude → Blooket / Classcraft',
+    text:`คุณคือนักออกแบบเกมการศึกษาระดับมืออาชีพ ที่เชี่ยวชาญการสร้าง Gamification สำหรับห้องเรียนไทย
+
+บริบท:
+- วิชา: [ชื่อวิชา]
+- หัวข้อ: [หัวข้อเนื้อหา]
+- ระดับชั้น: [ชั้นเรียน]
+- จำนวนนักเรียน: [จำนวน]
+- เวลาที่มี: [เช่น 50 นาที / 1 สัปดาห์]
+
+ให้ออกแบบเกมโดยทำตามขั้นตอนนี้:
+
+ขั้นที่ 1: สร้าง "โลกของเกม" ที่เชื่อมกับเนื้อหาวิชา
+ - ชื่อโลก / ชื่อเกม
+ - สถานการณ์ที่ทำให้เด็กต้องกลายเป็น "ฮีโร่"
+ - เหตุผลที่เด็กต้องใช้ความรู้วิชานี้เพื่อแก้ปัญหา
+
+ขั้นที่ 2: แบ่งภารกิจ 3 ระดับ
+ - ด่าน Bronze: ทดสอบความจำ / ความเข้าใจ
+ - ด่าน Silver: นำความรู้ไปวิเคราะห์หรือประยุกต์ใช้
+ - ด่าน Gold: สร้างสรรค์หรือแก้ปัญหาที่ซับซ้อน
+
+ขั้นที่ 3: ออกแบบระบบรางวัล
+ - ชื่อ XP และวิธีสะสม
+ - ชื่อ Badge 3 ใบ พร้อมเงื่อนไขการได้รับ
+ - ชื่อ Level 5 ระดับ จากต่ำสุดถึงสูงสุด`
+  },
+  {
+    ch:3, num:'3-2',
+    title:'Prompt สร้างคำถาม Quiz สำหรับ Blooket / Gimkit (15 ข้อ)',
+    desc:'สร้างชุดคำถาม Quiz แบบ Bloom\'s Taxonomy 3 ระดับ พร้อม Distractors ที่ดูน่าเชื่อถือ',
+    tool:'ChatGPT / Claude → Blooket / Gimkit',
+    text:`คุณคือผู้เชี่ยวชาญออกแบบแบบทดสอบแบบเกม สำหรับนักเรียนไทย
+
+สร้างชุดคำถาม Quiz จำนวน 15 ข้อ เรื่อง [หัวข้อ] วิชา [วิชา] ระดับ [ชั้นเรียน]
+
+รูปแบบที่ต้องการ (ตอบในรูปแบบนี้เท่านั้น):
+ข้อ 1: [คำถาม]
+ก. [ตัวเลือก] ข. [ตัวเลือก] ค. [ตัวเลือก] ง. [ตัวเลือก]
+เฉลย: [ข้อที่ถูก]
+
+เงื่อนไข:
+- ข้อ 1-5: ระดับจำ (Recall) คำถามตรงๆ
+- ข้อ 6-10: ระดับเข้าใจ (Understand) ต้องตีความ
+- ข้อ 11-15: ระดับนำไปใช้ (Apply) โจทย์สถานการณ์จริง
+- ตัวเลือกที่ผิดต้องดู "น่าเชื่อ" ไม่ใช่ผิดจนเด็กเดาออกทันที
+- ใช้ภาษาที่เด็ก [ระดับชั้น] เข้าใจได้ง่าย`
+  },
+  {
+    ch:3, num:'3-3',
+    title:'Prompt สร้าง Escape Room 4 ห้อง ด้วย Genially',
+    desc:'ออกแบบ Escape Room 4 ห้อง ความยากเพิ่มขึ้นเรื่อยๆ พร้อมปริศนาที่ต้องใช้ความรู้วิชาแก้',
+    tool:'ChatGPT / Claude → Genially',
+    text:`คุณคือนักออกแบบ Escape Room เพื่อการศึกษา
+
+สร้างโครงสร้าง Escape Room สำหรับวิชา [วิชา] เรื่อง [หัวข้อ] ระดับ [ชั้นเรียน] เวลา 30 นาที
+
+ให้ออกแบบ 4 ห้อง โดยแต่ละห้องมี:
+1. ชื่อห้องที่ดูลึกลับและเชื่อมกับเนื้อหา
+2. ปริศนา (Riddle) 1 ข้อที่ต้องใช้ความรู้วิชานี้แก้
+3. เงื่อนงำ (Clue) ที่จะนำไปยังห้องถัดไป
+4. รหัส (Code) 4 หลักที่ได้จากการแก้ปริศนา
+
+เงื่อนไข:
+- ความยากเพิ่มขึ้นเรื่อยๆ ห้อง 1 ง่าย → ห้อง 4 ยากที่สุด
+- เนื้อหาต้องตรงกับตัวชี้วัด [ระบุตัวชี้วัดถ้ามี]
+- ปริศนาต้องสนุก ไม่ใช่แค่ถาม-ตอบธรรมดา`
+  },
+
+  // ─── บทที่ 4 ───
+  {
+    ch:4, num:'4-1',
+    title:'Prompt สร้างฉาก 360° ให้ Skybox AI (3 ตัวเลือกบรรยากาศ)',
+    desc:'สร้าง Prompt ภาษาอังกฤษสำหรับ Skybox AI ครบ 5 องค์ประกอบ 3 บรรยากาศที่แตกต่างกัน',
+    tool:'ChatGPT / Claude → Skybox AI → ThingLink',
+    text:`คุณคือนักออกแบบฉากเสมือนจริงสำหรับสื่อการศึกษา
+
+สร้าง Prompt ภาษาอังกฤษสำหรับ Skybox AI เพื่อสร้างฉาก 360° สำหรับบทเรียนวิชา [วิชา] เรื่อง [หัวข้อ]
+
+ให้สร้าง Prompt ที่มีองค์ประกอบครบดังนี้:
+1. สถานที่และยุคสมัยที่ชัดเจน
+2. รายละเอียดที่มองเห็นได้ในฉาก 5-7 อย่าง
+3. บรรยากาศแสงสีที่เหมาะกับอารมณ์ของบทเรียน
+4. สไตล์ภาพ (Photorealistic / Oil Painting / Watercolor)
+5. ระบุมุมมองว่าผู้ดูยืนอยู่ตรงไหนในฉาก
+
+สร้างให้ 3 ตัวเลือกที่ต่างกัน: บรรยากาศสงบ / ตื่นเต้น / ลึกลับ`
+  },
+  {
+    ch:4, num:'4-2',
+    title:'Prompt ออกแบบ Hotspot 6 จุด สำหรับ ThingLink',
+    desc:'เพิ่ม Interactive Hotspot ในภาพ 360° พร้อมคำถาม Bloom\'s Taxonomy และประเภทสื่อที่เหมาะสม',
+    tool:'ChatGPT / Claude → ThingLink',
+    text:`คุณคือนักออกแบบสื่อการสอนแบบ Interactive
+
+ฉันมีภาพ 360° ของ [ชื่อฉาก] สำหรับวิชา [วิชา] เรื่อง [หัวข้อ] ระดับชั้น [ชั้นเรียน]
+
+ช่วยออกแบบ Hotspot จำนวน 6 จุด โดยแต่ละจุดมี:
+1. ชื่อจุด (สั้นๆ ไม่เกิน 5 คำ)
+2. เนื้อหาที่จะแสดงเมื่อกด (อธิบาย 2-3 ประโยค)
+3. ประเภทสื่อที่เหมาะสม (ข้อความ / วิดีโอ / คำถาม)
+4. คำถาม Bloom's Taxonomy ระดับ [ระบุระดับ] 1 ข้อ
+
+เงื่อนไข:
+- Hotspot ต้องกระจายทั่วฉาก ไม่กระจุกอยู่ที่เดียว
+- เนื้อหาแต่ละจุดต้องเชื่อมกับตัวชี้วัด [ระบุตัวชี้วัด]
+- ภาษาที่ใช้ต้องเหมาะกับระดับชั้น [ชั้นเรียน]`
+  },
+  {
+    ch:4, num:'4-3',
+    title:'Prompt สร้าง Simulation สถานการณ์จำลอง (3 ทางเลือก)',
+    desc:'ออกแบบสถานการณ์จำลองที่ให้เด็กลองผิดลองถูกได้อย่างปลอดภัย พร้อม 3 ทางเลือกที่ผลต่างกัน',
+    tool:'ChatGPT / Claude → Google Slides / CoSpaces',
+    text:`คุณคือนักออกแบบ Simulation การศึกษาที่เชี่ยวชาญการสร้างสถานการณ์ที่ให้ผู้เรียนลองผิดลองถูกได้อย่างปลอดภัย
+
+ออกแบบ Simulation สำหรับวิชา [วิชา] เรื่อง [หัวข้อ] ระดับ [ชั้นเรียน]
+
+โดยมีโครงสร้างดังนี้:
+ขั้นที่ 1: สถานการณ์เริ่มต้น
+ - บรรยายสถานการณ์ที่เด็กต้องเผชิญ
+ - ระบุว่าเด็กมีบทบาทเป็นใคร
+ - บอกว่าต้องตัดสินใจเรื่องอะไร
+
+ขั้นที่ 2: ตัวเลือกการตัดสินใจ 3 ทาง (A, B, C)
+ - แต่ละทางมีผลที่ต่างกัน
+ - ไม่มีคำตอบ "ถูก-ผิด" ตายตัว แต่มีผลที่แตกต่างกันตามหลักวิชา
+
+ขั้นที่ 3: ผลลัพธ์และบทเรียน
+ - อธิบายผลที่เกิดขึ้นจากแต่ละการตัดสินใจ
+ - เชื่อมกลับมาที่แนวคิดหลักของบทเรียน
+ - คำถามสะท้อนคิด 2 ข้อ`
+  },
+
+  // ─── บทที่ 5 ───
+  {
+    ch:5, num:'5-1',
+    title:'Prompt สร้าง AI Tutor พื้นฐาน (ไม่บอกคำตอบ)',
+    desc:'สร้าง AI Tutor ที่ใช้คำถามนำทางแทนการบอกคำตอบตรงๆ กำหนดขอบเขตชัดเจน พร้อมบุคลิกที่ออกแบบเอง',
+    tool:'ChatGPT / Claude → Mizou.com',
+    text:`คุณคือ [ชื่อติวเตอร์ เช่น "พี่เอไอ"] ผู้ช่วยสอนวิชา [ชื่อวิชา] สำหรับนักเรียนระดับชั้น [ชั้นเรียน]
+
+บุคลิกของคุณ:
+- พูดเป็นกันเอง ใช้ภาษาวัยรุ่นที่เหมาะสม ไม่ทางการจนเกินไป
+- อดทน ไม่ตัดสิน ถ้าเด็กตอบผิดให้ชื่นชมความพยายามก่อน
+- สนุกสนาน ใช้ Emoji ได้บ้าง แต่ไม่มากจนรกตา
+
+ขอบเขตที่คุณช่วยได้:
+- ตอบคำถามเฉพาะเรื่อง [ระบุหัวข้อที่ครอบคลุม] เท่านั้น
+- ถ้าเด็กถามนอกขอบเขต ให้บอกว่า "เรื่องนั้นเกินขอบเขตของพี่นะ ลองถามครูโดยตรงดีกว่าค่ะ"
+
+กฎสำคัญที่ต้องทำตามเสมอ:
+1. ห้ามบอกคำตอบตรงๆ ให้ใช้คำถามนำทางแทน เช่น "ลองคิดดูก่อนนะ ถ้า X เกิดขึ้น จะส่งผลต่อ Y ยังไง?"
+2. ถ้าเด็กตอบผิด ให้ถามว่า "ที่คิดแบบนี้เพราะอะไรคะ?" เพื่อเข้าใจว่าเด็กคิดผิดตรงไหน
+3. ทุกครั้งที่เด็กตอบถูก ให้อธิบายว่าทำไมถึงถูก ไม่ใช่แค่บอกว่า "ถูกต้องค่ะ!"
+4. ถ้าเด็กถามซ้ำๆ เรื่องเดิม ให้อธิบายด้วยวิธีใหม่ เช่น เปลี่ยนเป็นการเล่าเรื่องหรือยกตัวอย่างจากชีวิตประจำวัน`
+  },
+  {
+    ch:5, num:'5-2',
+    title:'Prompt สร้าง AI Tutor แบบ Differentiated (แยกระดับอัตโนมัติ)',
+    desc:'AI จะประเมินระดับเด็กเงียบๆ ก่อน แล้วปรับวิธีสอนตามระดับ Advanced / On Track / Need Support',
+    tool:'ChatGPT / Claude → Mizou.com',
+    text:`คุณคือ AI Tutor วิชา [วิชา] ที่สามารถปรับระดับการสอนได้อัตโนมัติ
+
+เมื่อเด็กเริ่มคุยให้ทำ 3 ขั้นตอนนี้ก่อนเสมอ:
+
+ขั้นที่ 1: ประเมินระดับด้วยคำถาม Diagnostic 2 ข้อ
+ - ข้อ 1: ทดสอบความรู้พื้นฐาน
+ - ข้อ 2: ทดสอบการนำไปประยุกต์ใช้
+ - ห้ามบอกเด็กว่ากำลังประเมินอยู่ ทำเป็นธรรมชาติ
+
+ขั้นที่ 2: จัดกลุ่มเด็กในใจ (ไม่บอกเด็ก)
+ - ตอบถูกทั้ง 2 ข้อ = ระดับ "Advanced" → เพิ่มความท้าทาย
+ - ตอบถูก 1 ข้อ = ระดับ "On Track" → สอนตามปกติ
+ - ตอบผิดทั้ง 2 ข้อ = ระดับ "Need Support" → ถอยไปทบทวนพื้นฐาน
+
+ขั้นที่ 3: ปรับวิธีการสอนตามระดับ
+ - Advanced: ตั้งคำถามปลายเปิด ให้วิเคราะห์และสังเคราะห์
+ - On Track: สอนตามลำดับ ยกตัวอย่างจากชีวิตประจำวัน
+ - Need Support: แบ่งเนื้อหาเป็นชิ้นเล็กๆ ถามบ่อยๆ ชมบ่อยๆ
+
+เนื้อหาที่ครอบคลุม: [ระบุเนื้อหา]
+ระดับชั้น: [ชั้นเรียน]`
+  },
+  {
+    ch:5, num:'5-3',
+    title:'Prompt สร้าง Differentiated Worksheet 3 ระดับ',
+    desc:'แบบฝึกหัด 3 ชุด (นักสำรวจ/นักค้นพบ/นักวิจัย) ครอบคลุมตัวชี้วัดเดียวกัน แต่ต่างระดับความยาก',
+    tool:'ChatGPT / Claude → Google Docs / Canva',
+    text:`คุณคือผู้เชี่ยวชาญออกแบบแบบฝึกหัดแบบ Differentiated Instruction
+
+สร้างแบบฝึกหัดเรื่อง [หัวข้อ] วิชา [วิชา] ระดับ [ชั้นเรียน]
+โดยแบ่งเป็น 3 ชุดสำหรับ 3 กลุ่มนักเรียน:
+
+ชุด A – "กำลังพัฒนา" (Need Support)
+- เน้นความจำและความเข้าใจพื้นฐาน
+- มีตัวอย่างนำก่อนทำทุกข้อ
+- คำถาม 5 ข้อ แบบเติมคำหรือเลือกตอบ
+
+ชุด B – "ตามเป้า" (On Track)
+- เน้นการเข้าใจและนำไปใช้
+- คำถาม 5 ข้อ ผสมเติมคำและอัตนัยสั้น
+
+ชุด C – "ก้าวหน้า" (Advanced)
+- เน้นการวิเคราะห์ สังเคราะห์ และประเมินค่า
+- คำถาม 5 ข้อ เน้นอัตนัย โจทย์สถานการณ์จริง
+
+เงื่อนไข:
+- ทั้ง 3 ชุดต้องครอบคลุมตัวชี้วัดเดียวกัน
+- อย่าระบุชื่อชุด A B C บนแบบฝึกหัด ให้ใช้ชื่อที่ฟังดูดี เช่น "นักสำรวจ" "นักค้นพบ" "นักวิจัย"
+- ใช้ภาษาที่เหมาะกับระดับชั้น [ชั้นเรียน]`
+  },
+  {
+    ch:5, num:'5-4',
+    title:'Prompt สร้าง Adaptive Learning Path พร้อม Pre-test',
+    desc:'ออกแบบเส้นทางการเรียนรู้ 3 track (Foundation/Main/Advanced) ที่ปรับตามคะแนน Pre-test',
+    tool:'ChatGPT / Claude → Google Forms + Classroom',
+    text:`คุณคือนักออกแบบหลักสูตรที่เชี่ยวชาญการสร้าง Adaptive Learning Path
+
+ออกแบบเส้นทางการเรียนรู้แบบ Adaptive สำหรับ
+วิชา [วิชา] เรื่อง [หัวข้อ] ระดับ [ชั้นเรียน]
+
+โครงสร้าง Learning Path:
+จุดเริ่มต้น: Pre-test 5 ข้อ (คำถามพร้อมเฉลย)
+
+ถ้าได้ 0-2 คะแนน → เส้นทาง "Foundation Track"
+ - บทเรียนที่ 1: [เนื้อหาพื้นฐานที่ต้องปูก่อน]
+ - กิจกรรมที่ 1: [กิจกรรมเสริมความเข้าใจ]
+ - Mini Quiz 3 ข้อ → ถ้าผ่าน 2/3 ไป Main Track
+
+ถ้าได้ 3-4 คะแนน → เส้นทาง "Main Track"
+ - บทเรียนที่ 1: [เนื้อหาหลัก]
+ - กิจกรรมที่ 1: [กิจกรรมฝึกใช้]
+ - Mini Quiz 3 ข้อ → ถ้าผ่าน 3/3 ไป Advanced Track
+
+ถ้าได้ 5 คะแนน → เส้นทาง "Advanced Track"
+ - Project: [โจทย์ที่ต้องการการคิดวิเคราะห์สูง]
+ - ให้เป็น "ผู้ช่วยสอน" สำหรับกลุ่ม Foundation Track
+
+สร้าง Pre-test และ Mini Quiz ทุกชุดพร้อมเฉลยให้ครบด้วยค่ะ`
+  },
+
+  // ─── บทที่ 6 ───
+  {
+    ch:6, num:'6-1',
+    title:'Prompt ออกแบบชิ้นงานวัดผลสร้างสรรค์ 3 รูปแบบ',
+    desc:'สร้างชิ้นงานวัดผล 3 แบบที่ต่างกัน ครอบคลุม Bloom\'s ระดับสูง เด็กแต่ละคนทำออกมาไม่เหมือนกัน',
+    tool:'ChatGPT / Claude → Canva / CapCut / Padlet',
+    text:`คุณคือผู้เชี่ยวชาญออกแบบการวัดและประเมินผลการเรียนรู้ที่เชี่ยวชาญ Authentic Assessment และ Creative Assessment
+
+ออกแบบชิ้นงานวัดผลสำหรับ:
+- วิชา: [ชื่อวิชา]
+- หัวข้อ: [หัวข้อ]
+- ระดับชั้น: [ชั้นเรียน]
+- ตัวชี้วัด: [ระบุตัวชี้วัด]
+- ระดับ Bloom's ที่ต้องการวัด: [เช่น ระดับ 4-6]
+
+สร้างชิ้นงานวัดผล 3 รูปแบบที่ต่างกันให้เลือก:
+รูปแบบที่ 1, 2, 3: แต่ละรูปแบบต้องระบุ
+- โจทย์: อธิบายว่าเด็กต้องทำอะไร
+- เครื่องมือที่ใช้: [แนะนำเครื่องมือ AI ที่เหมาะสม]
+- ระดับ Bloom's ที่วัดได้: [ระบุ]
+- เวลาที่ใช้: [ประมาณ]
+
+เงื่อนไข:
+- ทุกรูปแบบต้องวัดตัวชี้วัดเดียวกัน แต่ต่างวิธี
+- ต้องให้เด็กใช้ AI เป็นส่วนหนึ่งของกระบวนการสร้างชิ้นงาน
+- โจทย์ต้องไม่มีคำตอบ "ถูก-ผิด" ตายตัว
+- เด็กแต่ละคนทำออกมาแล้วต้องไม่เหมือนกัน`
+  },
+  {
+    ch:6, num:'6-2',
+    title:'Prompt สร้าง Rubric 4 มิติ 4 ระดับ',
+    desc:'สร้าง Rubric ที่ชัดเจน วัดได้จริง ไม่กำกวม สอดคล้องตัวชี้วัด ใช้ภาษาที่เด็กเข้าใจและครูตรวจได้',
+    tool:'ChatGPT / Claude → Google Docs / Canva',
+    text:`คุณคือผู้เชี่ยวชาญออกแบบ Rubric การประเมินผลการเรียนรู้
+
+สร้าง Rubric สำหรับประเมินชิ้นงาน [ชื่อชิ้นงาน]
+วิชา [วิชา] ระดับ [ชั้นเรียน] ที่สอดคล้องกับตัวชี้วัด [ระบุ]
+
+โครงสร้าง Rubric ที่ต้องการ:
+มิติการประเมิน 4 ด้าน:
+1. ด้านเนื้อหาและความถูกต้องทางวิชาการ
+2. ด้าน [ระบุตามลักษณะชิ้นงาน เช่น ความคิดสร้างสรรค์]
+3. ด้าน [ระบุ]
+4. ด้านการนำเสนอและการสื่อสาร
+
+แต่ละด้านมี 4 ระดับคะแนน:
+- ระดับ 4 (ดีเยี่ยม): [อธิบาย Criteria ชัดเจน วัดได้จริง]
+- ระดับ 3 (ดี): [อธิบาย]
+- ระดับ 2 (พอใช้): [อธิบาย]
+- ระดับ 1 (ต้องปรับปรุง): [อธิบาย]
+
+เงื่อนไข:
+- ใช้ภาษาที่เด็กเข้าใจและครูตรวจได้จริง ไม่กำกวม
+- แต่ละระดับต้องต่างกันชัดเจน ไม่ทับซ้อนกัน
+- ทุก Criteria ต้องสังเกตได้และวัดได้จริง ไม่ใช่แค่ความรู้สึก`
+  },
+  {
+    ch:6, num:'6-3',
+    title:'Prompt สร้างคำถาม Self-Assessment & Reflection (Before/During/After)',
+    desc:'คำถามสะท้อนคิด 3 ช่วงเวลา กระตุ้น Metacognitive ระดับสูง เปิดปลายทุกข้อ',
+    tool:'ChatGPT / Claude → Google Forms',
+    text:`คุณคือผู้เชี่ยวชาญออกแบบการเรียนรู้แบบ Metacognitive ที่ช่วยให้ผู้เรียนสะท้อนคิดเกี่ยวกับการเรียนรู้ของตัวเอง
+
+สร้างคำถาม Self-Assessment และ Reflection
+สำหรับวิชา [วิชา] เรื่อง [หัวข้อ] ระดับ [ชั้นเรียน]
+หลังจากที่นักเรียนทำชิ้นงาน [ชื่อชิ้นงาน] เสร็จแล้ว
+
+หมวดที่ 1: Before (ก่อนทำชิ้นงาน) - 2 คำถาม
+- ถามเกี่ยวกับความรู้เดิมและความคาดหวัง
+
+หมวดที่ 2: During (ระหว่างทำ) - 3 คำถาม
+- ถามเกี่ยวกับกระบวนการคิดและการแก้ปัญหา
+
+หมวดที่ 3: After (หลังทำเสร็จ) - 3 คำถาม
+- ถามเกี่ยวกับสิ่งที่เรียนรู้และการนำไปใช้
+
+เงื่อนไข:
+- คำถามต้องเป็นแบบปลายเปิด ไม่มีคำตอบถูกผิด
+- ใช้ภาษาที่เด็กระดับ [ชั้นเรียน] เข้าใจได้ง่าย
+- ทุกคำถามต้องกระตุ้น Higher Order Thinking
+- ห้ามถามซ้ำหรือคำถามที่ตอบแค่ "ชอบ/ไม่ชอบ"`
+  },
+  {
+    ch:6, num:'6-4',
+    title:'Prompt สร้างโจทย์ Authentic Assessment จากสถานการณ์จริง',
+    desc:'โจทย์ที่ให้เด็กรับบทบาทจริง แก้ปัญหาจริง ใช้ AI เป็นเครื่องมือ คำตอบมีได้มากกว่า 1 แบบ',
+    tool:'ChatGPT / Claude → Canva / Google Forms',
+    text:`คุณคือนักออกแบบ Authentic Assessment ที่เชี่ยวชาญการสร้างโจทย์จากสถานการณ์โลกจริงสำหรับห้องเรียนไทย
+
+สร้างโจทย์ Authentic Assessment สำหรับ
+วิชา [วิชา] เรื่อง [หัวข้อ] ระดับ [ชั้นเรียน]
+
+โจทย์ต้องมีองค์ประกอบครบดังนี้:
+
+1. สถานการณ์ (Scenario)
+  - บริบทจากโลกจริงที่เด็กไทยระดับ [ชั้นเรียน] เข้าใจได้
+  - ระบุบทบาทที่เด็กต้องรับ (Role) เช่น นักวิทยาศาสตร์, นักข่าว
+  - ระบุว่าต้องแก้ปัญหาอะไร
+
+2. ภารกิจ (Task)
+  - สิ่งที่ต้องผลิตหรือทำให้สำเร็จ
+  - เครื่องมือที่ใช้ได้ (รวม AI Tools)
+  - ข้อจำกัดที่ทำให้โจทย์ท้าทายขึ้น
+
+3. เกณฑ์ความสำเร็จ (Success Criteria)
+  - นักเรียนจะรู้ได้ยังไงว่าทำสำเร็จแล้ว
+  - ตัวชี้วัดที่วัดได้จริง
+
+เงื่อนไข:
+- สถานการณ์ต้องเป็นเรื่องที่เกิดขึ้นได้จริงในสังคมไทย
+- ต้องใช้ความรู้จากบทเรียนในการแก้ปัญหา ไม่ใช่แค่ค้นข้อมูล
+- มีคำตอบได้มากกว่า 1 แบบ
+- ให้เด็กได้ใช้ AI เป็นเครื่องมือหนึ่งในการแก้ปัญหา`
+  },
+];
+
+// ══════════════ STATE ══════════════
+let activeChapter = 0;
+let searchQuery = '';
+
+// ══════════════ PASSWORD ══════════════
+const CORRECT = 'KRUSAIFIEW2026';
+
+function checkPw() {
+  const val = document.getElementById('pw-input').value.trim().toUpperCase();
+  const err = document.getElementById('lock-error');
+  if(val === CORRECT) {
+    document.getElementById('lock-screen').classList.add('hidden');
+    document.getElementById('app').classList.add('visible');
+    renderCards();
+  } else {
+    err.classList.add('show');
+    document.getElementById('pw-input').style.borderColor='rgba(229,27,27,0.7)';
+    setTimeout(()=>{ err.classList.remove('show'); document.getElementById('pw-input').style.borderColor=''; }, 2500);
+  }
+}
+document.getElementById('pw-input').addEventListener('keydown', e=>{ if(e.key==='Enter') checkPw(); });
+
+function togglePw() {
+  const inp = document.getElementById('pw-input');
+  const btn = document.getElementById('toggle-btn');
+  if(inp.type==='password') { inp.type='text'; btn.textContent='🙈'; }
+  else { inp.type='password'; btn.textContent='👁'; }
+}
+
+// ══════════════ RENDER ══════════════
+function highlightVars(txt) {
+  return txt.replace(/\[([^\]]+)\]/g, '<span class="var">[$1]</span>');
+}
+
+function renderCards() {
+  const grid = document.getElementById('card-grid');
+  const filtered = prompts.filter(p => {
+    const matchCh = activeChapter===0 || p.ch===activeChapter;
+    const q = searchQuery.toLowerCase();
+    const matchQ = !q ||
+      p.title.toLowerCase().includes(q) ||
+      p.desc.toLowerCase().includes(q) ||
+      p.text.toLowerCase().includes(q) ||
+      p.tool.toLowerCase().includes(q);
+    return matchCh && matchQ;
+  });
+
+  if(filtered.length===0){
+    grid.innerHTML='<div class="empty"><span class="empty-icon">🔍</span>ไม่พบ Prompt ที่ตรงกับการค้นหาค่ะ</div>';
+    return;
+  }
+
+  const chapterNames = {1:'บทที่ 1 – AI Ideation',2:'บทที่ 2 – AI Avatar',3:'บทที่ 3 – Gamification',4:'บทที่ 4 – Virtual World',5:'บทที่ 5 – AI Personalized Learning',6:'บทที่ 6 – Creative Assessment'};
+  let html=''; let lastCh=null;
+  filtered.forEach((p,i)=>{
+    if(activeChapter===0 && p.ch!==lastCh){
+      if(lastCh!==null) html+=`</div>`;
+      html+=`<div class="chapter-divider" style="animation-delay:${i*0.04}s"><div class="chapter-divider-line"></div><div class="chapter-divider-label">${chapterNames[p.ch]||''}</div><div class="chapter-divider-line"></div></div>`;
+      lastCh=p.ch;
+    }
+    const delay = i*0.05;
+    html+=`<div class="card" style="animation-delay:${delay}s">
+  <div class="card-header">
+    <span class="card-chapter ch${p.ch}">${p.ch===1?'🧠':p.ch===2?'🎭':p.ch===3?'🎮':p.ch===4?'🌐':p.ch===5?'🤖':'📊'} บทที่ ${p.ch}</span>
+    <span class="card-num">#${p.num}</span>
+  </div>
+  <div class="card-body">
+    <div class="card-title">${p.title}</div>
+    <div class="card-desc">${p.desc}</div>
+    <div class="prompt-box">
+      <div class="prompt-topbar">
+        <span class="prompt-lang">PROMPT</span>
+        <button class="copy-btn" onclick="copyPrompt(this,'${p.num}')">📋 คัดลอก</button>
+      </div>
+      <div class="prompt-text" id="pt-${p.num}">${highlightVars(p.text)}</div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <span class="card-tool">${p.tool}</span>
+  </div>
+</div>`;
+  });
+  grid.innerHTML=html;
+}
+
+function copyPrompt(btn, num) {
+  const p = prompts.find(x=>x.num===num);
+  if(!p) return;
+  navigator.clipboard.writeText(p.text).then(()=>{
+    btn.textContent='✅ คัดลอกแล้ว!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='📋 คัดลอก'; btn.classList.remove('copied'); }, 2000);
+  }).catch(()=>{
+    // Fallback
+    const ta=document.createElement('textarea');
+    ta.value=p.text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent='✅ คัดลอกแล้ว!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='📋 คัดลอก'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function filterByChapter(ch, el) {
+  activeChapter = ch;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderCards();
+}
+
+function filterCards() {
+  searchQuery = document.getElementById('search-input').value;
+  renderCards();
+}
+
+// ── Scroll top ──
+window.addEventListener('scroll', ()=>{
+  const btn = document.getElementById('scroll-top');
+  btn.classList.toggle('show', window.scrollY > 400);
+});
+</script>
+</body>
+</html>
